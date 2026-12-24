@@ -2028,6 +2028,7 @@ ${v}`;
         }
       });
       if (typeof data.nextId === "number" && data.nextId > 0) nextId = data.nextId;
+      if (!store[3].records.length && !store[4].records.length) seedDefaultRecords();
     } catch (e) {}
   }
   loadStore();
