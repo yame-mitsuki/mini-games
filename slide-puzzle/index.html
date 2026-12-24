@@ -276,13 +276,13 @@
       /* 空きマスの中のシャッフルボタン（タイルと同じ大きさのマスにコンパクトに） */
       .blank-slot {
         position: absolute;
+        z-index: 4;
         left: 0;
         top: 0;
         display: flex;
         align-items: center;
         justify-content: center;
         pointer-events: none;
-        z-index: 0;
       }
       .shuffle-tile {
         pointer-events: auto;
@@ -2071,9 +2071,8 @@ ${v}`;
     lbl.textContent = "シャッフル";
     shuffleBtn.appendChild(ico);
     shuffleBtn.appendChild(lbl);
-    shuffleBtn.addEventListener("click", function () {
-      shuffle();
-    });
+    shuffleBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    shuffleBtn.addEventListener("click", function (e) { e.stopPropagation(); shuffle(); });
     blankSlot.appendChild(shuffleBtn);
     boardEl.appendChild(blankSlot);
     for (var v = 1; v < n * n; v++) {
@@ -2333,7 +2332,7 @@ ${v}`;
     };
   }
   boardEl.addEventListener("pointerdown", function (e) {
-    if (cleared || drag) return;
+    if (cleared || drag || !shuffleUsed) return;
     var t = e.target.closest(".tile");
     if (!t) return;
     var v = parseInt(t.dataset.value, 10);
@@ -2392,7 +2391,7 @@ ${v}`;
     endDrag(false);
   });
   document.addEventListener("keydown", function (e) {
-    if (cleared) return;
+    if (cleared || !shuffleUsed) return;
     var b = cells.indexOf(0);
     var bp = posOf(b);
     var target = null;
