@@ -2003,10 +2003,20 @@ ${v}`;
       localStorage.setItem(SAVE_KEY, JSON.stringify({ store: store, nextId: nextId }));
     } catch (e) {}
   }
+  function seedDefaultRecords() {
+    var createdAt = new Date(2026, 11, 5).getTime();
+    [3, 4].forEach(function (k) {
+      store[k].records = [
+        { id: nextId++, time: 60000, moves: 100, ts: createdAt },
+        { id: nextId++, time: 120000, moves: 200, ts: createdAt },
+        { id: nextId++, time: 180000, moves: 300, ts: createdAt }
+      ];
+    });
+  }
   function loadStore() {
     try {
       var raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return;
+      if (!raw) { seedDefaultRecords(); return; }
       var data = JSON.parse(raw);
       if (!data || !data.store) return;
       [3, 4].forEach(function (k) {
