@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>ライツアウト</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #d8d8d8;
+        --panel: #e6e6e6;
+        --ink: #1a1a1a;
+        --line: #1a1a1a;
+        --cell-off: #4a4a4a;
+        --cell-off-edge: #2e2e2e;
+        --cell-on: #00aaff;
+        --cell-on-edge: #8be9ff;
+        --accent: #1a1a1a;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      .wrap {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 14px 14px 28px;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      h1 {
+        font-size: 1.35rem;
+        margin: 2px 0 10px;
+        letter-spacing: 0.04em;
+      }
+      /* サイズ選択とボタン */
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .size-group {
+        display: flex;
+        border: 1.5px solid var(--line);
+        background: var(--panel);
+      }
+      .size-btn {
+        appearance: none;
+        border: 0;
+        border-right: 1.5px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 8px 16px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .size-btn:last-child { border-right: 0; }
+      .size-btn[aria-pressed="true"] { background: var(--ink); color: #f2f2f2; }
+      .new-btn {
+        appearance: none;
+        border: 1.5px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 8px 18px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .new-btn:active { background: #cfcfcf; }
+      .tool-btn[aria-pressed="true"] { background: var(--ink); color: #f2f2f2; }
+      #hintBtn[aria-pressed="true"] { background: #0b7a34; border-color: #065c27; color: #fff; }
+      .hint-msg {
+        min-height: 1.4em;
+        margin: 0 0 8px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #065c27;
+      }
+      /* 攻略パネル */
+      .guide {
+        border: 1.5px solid var(--line);
+        background: var(--panel);
+        margin-bottom: 12px;
+        padding: 12px 14px;
+      }
+      .guide[hidden] { display: none; }
+      .guide h2 { font-size: 1rem; margin: 0 0 4px; letter-spacing: 0.06em; }
+      .step {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 10px 0;
+      }
+      .step + .step { border-top: 1px solid #b8b8b8; }
+      .step-num { font-size: 1.15rem; font-weight: 700; line-height: 1.3; flex: none; }
+      .step-body { flex: 1; min-width: 0; }
+      .step-body p { margin: 0 0 4px; font-size: 0.9rem; line-height: 1.65; }
+      .step-body p strong { font-size: 0.95rem; }
+      .mini-wrap { flex: none; text-align: center; }
+      .mini-wrap .cap { display: block; font-size: 0.68rem; margin-top: 4px; color: #444; }
+      .mini { display: grid; gap: 3px; }
+      .mini span {
+        width: 22px; height: 22px;
+        border: 1.5px solid #2e2e2e;
+        background: #4a4a4a;
+        border-radius: 3px;
+      }
+      .mini span.on { background: linear-gradient(180deg, #aee9ff, #1db9ff 55%, #0077e6); border-color: #8be9ff; box-shadow: 0 0 8px rgba(0, 170, 255, 0.8); }
+      .mini span.press {
+        border-color: #00a651;
+        box-shadow: inset 0 0 0 3px #00e676, 0 0 0 2px #00a651;
+      }
+      .copy-diagram { display: flex; flex-direction: column; gap: 5px; flex: none; }
+      .copy-row { display: flex; align-items: center; gap: 6px; }
+      .copy-row .row-label { font-size: 0.7rem; font-weight: 700; width: 3.2em; text-align: right; }
+      .copy-row .mini span { width: 17px; height: 17px; }
+      /* 表示ボックス */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .stat {
+        border: 1.5px solid var(--line);
+        background: var(--panel);
+        padding: 6px 4px 8px;
+        text-align: center;
+      }
+      .stat .label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        display: block;
+        margin-bottom: 2px;
+      }
+      .stat .value {
+        font-size: 1.15rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+      }
+      .stat .value small { font-size: 0.7rem; font-weight: 400; }
+      /* 盤面は画面の下半分 */
+      .board-zone {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding-top: 8px;
+      }
+      .board-frame {
+        border: 1.5px solid var(--line);
+        background: #c4c4c4;
+        padding: 10px;
+        position: relative;
+      }
+      .board {
+        display: grid;
+        gap: 6px;
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+      }
+      .cell {
+        appearance: none;
+        border: 2px solid var(--cell-off-edge);
+        background: var(--cell-off);
+        aspect-ratio: 1 / 1;
+        min-height: 44px;
+        padding: 0;
+        cursor: pointer;
+        border-radius: 4px;
+        position: relative;
+      }
+      .cell.on {
+        border-color: var(--cell-on-edge);
+        background: var(--cell-on);
+        box-shadow: 0 0 16px rgba(0, 170, 255, 0.85);
+      }
+      .cell.hint {
+        border-color: #00a651;
+        box-shadow: inset 0 0 0 4px #00e676, 0 0 0 3px #00a651;
+        z-index: 1;
+      }
+      .cell.on.hint {
+        box-shadow: inset 0 0 0 4px #00e676, 0 0 0 3px #00a651, 0 0 16px rgba(0, 170, 255, 0.85);
+      }
+      .cell:disabled { cursor: default; }
+      .clear-msg {
+        text-align: center;
+        font-weight: 700;
+        font-size: 1.05rem;
+        min-height: 1.5em;
+        margin: 10px 0 0;
+      }
+      /* ランキング */
+      .ranking {
+        border: 1.5px solid var(--line);
+        background: var(--panel);
+        margin-top: 14px;
+        padding: 10px 12px 12px;
+      }
+      .ranking h2 {
+        font-size: 0.95rem;
+        margin: 0 0 8px;
+        letter-spacing: 0.06em;
+      }
+      .ranking ol {
+        margin: 0;
+        padding-left: 1.6em;
+        font-variant-numeric: tabular-nums;
+      }
+      .ranking li { padding: 2px 0; font-size: 0.92rem; }
+      .ranking .empty { font-size: 0.9rem; margin: 0; }
+      /* メモ */
+      .memo {
+        border: 1.5px solid var(--line);
+        background: var(--panel);
+        margin-top: 14px;
+        padding: 12px 14px 6px;
+      }
+      .memo h2 { font-size: 0.95rem; margin: 0 0 8px; letter-spacing: 0.06em; }
+      .memo p, .memo li { font-size: 0.9rem; line-height: 1.7; }
+      .memo p { margin: 0 0 8px; }
+      .memo ul { margin: 0 0 8px; padding-left: 1.3em; }
+      /* 演出用キャンバス */
+      #fx {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 50;
+        display: none;
+      }
+      /* ---------- ゲームロボット風の青い操作盤 ---------- */
+      :root {
+        --bg: #081426;
+        --panel: #10233d;
+        --ink: #eaf4ff;
+        --line: #2b5b8f;
+        --cell-off: #1b3355;
+        --cell-off-edge: #050f1f;
+        --cell-on: #00aaff;
+        --cell-on-edge: #8be9ff;
+      }
+      body {
+        background:
+          repeating-linear-gradient(0deg, rgba(120, 190, 255, 0.045) 0 1px, transparent 1px 28px),
+          repeating-linear-gradient(90deg, rgba(120, 190, 255, 0.045) 0 1px, transparent 1px 28px),
+          var(--bg);
+      }
+      .wrap {
+        position: relative;
+        width: calc(100% - 16px);
+        margin: 10px auto 18px;
+        padding: 20px 16px 26px;
+        min-height: calc(100vh - 28px);
+        background: linear-gradient(180deg, #132c4a, #0b1c33);
+        border: 2px solid var(--line);
+        border-radius: 20px;
+        box-shadow:
+          inset 0 1px 0 rgba(160, 210, 255, 0.35),
+          inset 0 0 0 4px #071426,
+          0 18px 40px rgba(0, 0, 0, 0.45);
+      }
+      .wrap::before, .wrap::after {
+        content: "";
+        position: absolute;
+        top: 9px;
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #d9ecff, #6fa8d8 55%, #24507e);
+        box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5);
+      }
+      .wrap::before { left: 9px; }
+      .wrap::after { right: 9px; }
+      h1 {
+        color: #fff;
+        font-size: 1.6rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        margin: 2px 0 14px;
+        text-shadow: 0 2px 0 #062f5e, 0 0 18px rgba(80, 180, 255, 0.45);
+      }
+      h1::after {
+        content: "";
+        display: block;
+        width: 76px; height: 10px;
+        margin-top: 7px;
+        background: radial-gradient(circle at 5px 5px, #ffd94d 4px, transparent 5px);
+        background-size: 19px 10px;
+        background-repeat: repeat-x;
+      }
+      .controls { gap: 10px; margin-bottom: 12px; }
+      .size-group {
+        gap: 4px;
+        padding: 4px;
+        background: #050f1f;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.7);
+      }
+      .size-btn, .new-btn {
+        border: 2px solid #04284f;
+        border-radius: 11px;
+        background: linear-gradient(180deg, #7cc7ff 0%, #2f8fe8 38%, #1263bd 62%, #0b4f9e 100%);
+        color: #fff;
+        text-shadow: 0 1px 2px rgba(0, 30, 70, 0.85);
+        box-shadow:
+          inset 0 2px 2px rgba(255, 255, 255, 0.55),
+          inset 0 -3px 5px rgba(0, 35, 80, 0.45),
+          0 4px 0 #04284f,
+          0 7px 12px rgba(0, 0, 0, 0.35);
+        transition: transform 0.06s, box-shadow 0.06s, filter 0.15s;
+      }
+      .size-btn { border-right: 2px solid #04284f; padding: 8px 15px; }
+      .size-btn:last-child { border-right: 2px solid #04284f; }
+      .size-btn:hover, .new-btn:hover { filter: brightness(1.09); }
+      .size-btn:active, .new-btn:active {
+        transform: translateY(3px);
+        box-shadow:
+          inset 0 2px 2px rgba(255, 255, 255, 0.45),
+          inset 0 -2px 4px rgba(0, 35, 80, 0.45),
+          0 1px 0 #04284f,
+          0 3px 6px rgba(0, 0, 0, 0.35);
+      }
+      .size-btn[aria-pressed="true"], .tool-btn[aria-pressed="true"] {
+        background: linear-gradient(180deg, #2fd3f2, #0793d6 55%, #056aa8);
+        color: #fff;
+        transform: translateY(2px);
+        box-shadow:
+          inset 0 2px 3px rgba(255, 255, 255, 0.6),
+          inset 0 -3px 6px rgba(0, 60, 110, 0.5),
+          0 2px 0 #04284f,
+          0 0 0 2px rgba(120, 220, 255, 0.55),
+          0 0 14px rgba(40, 180, 255, 0.55);
+      }
+      #hintBtn[aria-pressed="true"] {
+        background: linear-gradient(180deg, #5ee08a, #18a957 55%, #0b7a34);
+        border-color: #043d1c;
+        box-shadow:
+          inset 0 2px 3px rgba(255, 255, 255, 0.55),
+          inset 0 -3px 6px rgba(0, 60, 25, 0.5),
+          0 2px 0 #043d1c,
+          0 0 0 2px rgba(110, 240, 160, 0.5),
+          0 0 14px rgba(40, 220, 120, 0.5);
+      }
+      button:focus-visible {
+        outline: 3px solid #ffd94d;
+        outline-offset: 2px;
+      }
+      .hint-msg { color: #5ee08a; }
+      .guide, .ranking, .memo {
+        background: linear-gradient(180deg, #122a47, #0d2038);
+        border: 2px solid var(--line);
+        border-radius: 16px;
+        box-shadow: inset 0 1px 0 rgba(160, 210, 255, 0.25), 0 10px 24px rgba(0, 0, 0, 0.3);
+        color: var(--ink);
+      }
+      .guide { position: relative; padding: 14px 16px; }
+      .guide h2, .ranking h2, .memo h2 { color: #9fd8ff; letter-spacing: 0.08em; }
+      .guide h2 { padding-right: 52px; }
+      .guide-close {
+        position: absolute;
+        top: 10px; right: 10px;
+        width: 42px; height: 42px;
+        min-height: 42px;
+        padding: 0;
+        border: 2px solid #04284f;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #7cc7ff 0%, #2f8fe8 38%, #1263bd 62%, #0b4f9e 100%);
+        color: #fff;
+        font: inherit;
+        font-size: 1.3rem;
+        font-weight: 900;
+        line-height: 1;
+        text-shadow: 0 1px 2px rgba(0, 30, 70, 0.85);
+        box-shadow:
+          inset 0 2px 2px rgba(255, 255, 255, 0.55),
+          inset 0 -3px 5px rgba(0, 35, 80, 0.45),
+          0 4px 0 #04284f,
+          0 7px 12px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+        transition: transform 0.06s, box-shadow 0.06s, filter 0.15s;
+      }
+      .guide-close:hover { filter: brightness(1.09); }
+      .guide-close:active {
+        transform: translateY(3px);
+        box-shadow:
+          inset 0 2px 2px rgba(255, 255, 255, 0.45),
+          inset 0 -2px 4px rgba(0, 35, 80, 0.45),
+          0 1px 0 #04284f,
+          0 3px 6px rgba(0, 0, 0, 0.35);
+      }
+      .step + .step { border-top: 1px solid #24507e; }
+      .step-num { color: #ffd94d; text-shadow: 0 0 10px rgba(255, 205, 40, 0.5); }
+      .mini span {
+        background: radial-gradient(circle at 32% 26%, #33577f, #1b3355 60%, #10233d);
+        border-color: #050f1f;
+        border-radius: 5px;
+        box-shadow: inset 0 1px 1px rgba(170, 215, 255, 0.35), 0 2px 0 #050f1f;
+      }
+      .mini span.on {
+        background: linear-gradient(180deg, #c8f4ff 0%, #4fd2ff 38%, #00a0ff 68%, #0070e0 100%);
+        border-color: #8be9ff;
+        box-shadow: inset 0 0 6px rgba(180, 240, 255, 0.9), 0 2px 0 #003a7a, 0 0 10px rgba(0, 170, 255, 0.85);
+      }
+      .mini-wrap .cap, .copy-row .row-label { color: #9fc3e8; }
+      .guide .note { font-size: 0.85rem; line-height: 1.65; margin: 10px 0 0; color: #c7def5; }
+      .stats { gap: 10px; }
+      .stat {
+        background: #050f1f;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 4px 10px;
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8), inset 0 0 18px rgba(20, 120, 220, 0.18);
+      }
+      .stat .label { color: #6fa8d8; }
+      .stat .value {
+        color: #7ce7ff;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        text-shadow: 0 0 8px rgba(80, 200, 255, 0.65);
+      }
+      .board-frame {
+        background: linear-gradient(180deg, #1a3557, #0d2038);
+        border: 2px solid var(--line);
+        border-radius: 18px;
+        padding: 14px;
+        box-shadow:
+          inset 0 1px 0 rgba(160, 210, 255, 0.3),
+          inset 0 0 0 4px #071426,
+          0 14px 30px rgba(0, 0, 0, 0.4);
+      }
+      .board-frame::before, .board-frame::after {
+        content: "";
+        position: absolute;
+        top: 6px;
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #d9ecff, #6fa8d8 55%, #24507e);
+        box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.55);
+        pointer-events: none;
+      }
+      .board-frame::before { left: 6px; }
+      .board-frame::after { right: 6px; }
+      .board { gap: 8px; }
+      .cell {
+        border: 2px solid var(--cell-off-edge);
+        border-radius: 12px;
+        background: radial-gradient(circle at 32% 26%, #33577f, #1b3355 55%, #10233d);
+        box-shadow:
+          inset 0 2px 2px rgba(170, 215, 255, 0.35),
+          inset 0 -4px 7px rgba(0, 0, 0, 0.5),
+          0 4px 0 #050f1f,
+          0 7px 12px rgba(0, 0, 0, 0.35);
+        transition: transform 0.06s, box-shadow 0.06s, background 0.15s;
+      }
+      .cell:active:not(:disabled) {
+        transform: translateY(3px);
+        box-shadow:
+          inset 0 2px 2px rgba(170, 215, 255, 0.3),
+          inset 0 -3px 6px rgba(0, 0, 0, 0.5),
+          0 1px 0 #050f1f,
+          0 3px 6px rgba(0, 0, 0, 0.35);
+      }
+      .cell.on {
+        border-color: var(--cell-on-edge);
+        background: linear-gradient(180deg, #d6f7ff 0%, #5fd8ff 34%, #00aaff 64%, #0066dd 100%);
+        box-shadow:
+          inset 0 2px 3px rgba(255, 255, 255, 0.8),
+          inset 0 -4px 8px rgba(0, 60, 160, 0.55),
+          inset 0 0 18px rgba(150, 235, 255, 0.9),
+          0 4px 0 #003a7a,
+          0 0 18px rgba(0, 180, 255, 0.9),
+          0 0 36px rgba(0, 130, 255, 0.55);
+      }
+      .cell.hint {
+        box-shadow: inset 0 0 0 4px #00e676, 0 0 0 3px #00a651, 0 4px 0 #050f1f;
+      }
+      .cell.on.hint {
+        box-shadow: inset 0 0 0 4px #00e676, 0 0 0 3px #00a651, 0 4px 0 #003a7a, 0 0 18px rgba(0, 180, 255, 0.9), 0 0 36px rgba(0, 130, 255, 0.55);
+      }
+      .clear-msg {
+        color: #ffd94d;
+        font-size: 1.15rem;
+        text-shadow: 0 2px 0 rgba(90, 60, 0, 0.6), 0 0 16px rgba(255, 205, 40, 0.5);
+      }
+      .memo p strong { color: #9fd8ff; }
+      @media (max-width: 380px) {
+        .wrap { padding: 16px 10px 22px; }
+        .size-btn { padding: 8px 12px; }
+        .new-btn { padding: 8px 13px; }
+        .guide { padding: 12px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .size-btn, .new-btn, .guide-close, .cell { transition: none; }
+      }
+      @media (max-width: 380px) {
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .stat .value { font-size: 1.05rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>ライツアウト</h1>
+
+      <div class="controls" role="group" aria-label="盤面サイズ">
+        <div class="size-group">
+          <button type="button" class="size-btn" data-size="3" aria-pressed="false">3×3</button>
+          <button type="button" class="size-btn" data-size="4" aria-pressed="false">4×4</button>
+          <button type="button" class="size-btn" data-size="5" aria-pressed="true">5×5</button>
+        </div>
+        <button type="button" class="new-btn" id="newGame">新しい盤面</button>
+        <button type="button" class="new-btn tool-btn" id="guideBtn" aria-pressed="false" aria-expanded="false" aria-controls="guide">攻略</button>
+        <button type="button" class="new-btn tool-btn" id="hintBtn" aria-pressed="false">ヒント：OFF</button>
+      </div>
+
+      <section class="guide" id="guide" aria-label="攻略" hidden>
+        <button type="button" class="guide-close" id="guideClose" aria-label="攻略を閉じる">×</button>
+        <h2>攻略（覚えるのは2つだけ）</h2>
+        <div class="step">
+          <span class="step-num">①</span>
+          <div class="step-body">
+            <p><strong>光っているマスの真下を押す</strong></p>
+            <p>消したいマスそのものではなく、1つ下のマスを押します。すると上のマスの明かりが消えます。図の緑枠が押す場所です。</p>
+          </div>
+          <div class="mini-wrap">
+            <div class="mini" style="grid-template-columns: repeat(3, 22px)" aria-hidden="true">
+              <span class="on"></span><span></span><span class="on"></span>
+              <span class="press"></span><span></span><span class="press"></span>
+            </div>
+            <span class="cap">真下を押す</span>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">②</span>
+          <div class="step-body">
+            <p><strong>上の段から順に下へ進む</strong></p>
+            <p>1段目が消えたら2段目、次に3段目…と、光っているマスの真下を押し続けます。済んだ段はもう触りません。最後は最下段だけが残ります。4×4はこの時点で全部消えます。</p>
+          </div>
+          <div class="mini-wrap">
+            <div class="mini" style="grid-template-columns: repeat(3, 22px)" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+              <span class="on"></span><span></span><span class="on"></span>
+            </div>
+            <span class="cap">最下段だけ残る</span>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">③</span>
+          <div class="step-body">
+            <p><strong>最下段の形を1段目に写す</strong></p>
+            <p>最下段に残った明かりの並びと同じ形を、1段目だけを押して作ります。途中で2段目が光っても構いません。形がそろったら②に戻り、もう一度上から真下を押していくと全部消えます。目安は5×5で1回、3×3で2回です。</p>
+          </div>
+          <div class="copy-diagram" aria-hidden="true">
+            <div class="copy-row">
+              <span class="row-label">1段目</span>
+              <div class="mini" style="grid-template-columns: repeat(5, 17px)">
+                <span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span>
+              </div>
+            </div>
+            <div class="copy-row">
+              <span class="row-label">最下段</span>
+              <div class="mini" style="grid-template-columns: repeat(5, 17px)">
+                <span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note">ヒントをONにすると、次に押す横1列分が緑枠で表示されます。③の段階では、1段目で押す場所が表示されます。ヒントを使った盤面は記録に残りません。</p>
+      </section>
+
+      <p class="hint-msg" id="hintMsg" aria-live="polite"></p>
+
+      <div class="stats">
+        <div class="stat"><span class="label">TIME</span><span class="value" id="timeVal">0:00</span></div>
+        <div class="stat"><span class="label">手数</span><span class="value" id="movesVal">0</span></div>
+        <div class="stat"><span class="label">BEST</span><span class="value" id="bestVal">—</span></div>
+        <div class="stat"><span class="label">点灯中</span><span class="value" id="litVal">0</span></div>
+      </div>
+
+      <div class="board-zone">
+        <div class="board-frame">
+          <div class="board" id="board" role="grid" aria-label="ライツアウト盤面"></div>
+        </div>
+        <p class="clear-msg" id="clearMsg" aria-live="polite"></p>
+      </div>
+
+      <section class="ranking" aria-label="ランキング">
+        <h2>ランキング（<span id="rankSize">5×5</span>）</h2>
+        <div id="rankBody"></div>
+      </section>
+
+      <section class="memo" aria-label="メモ">
+        <h2>メモ</h2>
+        <p><strong>遊び方</strong></p>
+        <ul>
+          <li>マスを押すと、そのマスと上下左右の明かりが点灯／消灯で反転します。</li>
+          <li>全部の明かりを消せばクリアです。</li>
+          <li>盤面は「全消灯から何手か押して作る」方式で生成するので、必ず解けます。</li>
+        </ul>
+        <p><strong>記録について</strong></p>
+        <ul>
+          <li>タイマーは最初の一手が確定した時点から動き始めます。</li>
+          <li>BESTとランキングは盤面サイズごとに、この端末の中に保存されます。</li>
+          <li>ランキングは手数の少ない順、同点なら時間の短い順です。</li>
+          <li>ヒントをONにした盤面は、クリアしてもBEST・ランキングに記録されません。</li>
+        </ul>
+        <p><strong>コツ</strong></p>
+        <ul>
+          <li>「攻略」ボタンで、真下を押して下へ進み、最下段の形を1段目に写してからもう一度下へ進む手順を図で確認できます。</li>
+          <li>「ヒント」をONにすると、次に押す横1列分が全部緑枠で出ます。</li>
+        </ul>
+      </section>
+    </div>
+
+    <canvas id="fx"></canvas>
+
+    <script>
+      (function () {
+        "use strict";
+        var SAVE_KEY = "lights-out-save-v1";
+        var boardEl = document.getElementById("board");
+        var timeVal = document.getElementById("timeVal");
+        var movesVal = document.getElementById("movesVal");
+        var bestVal = document.getElementById("bestVal");
+        var litVal = document.getElementById("litVal");
+        var clearMsg = document.getElementById("clearMsg");
+        var rankBody = document.getElementById("rankBody");
+        var rankSize = document.getElementById("rankSize");
+        var hintMsg = document.getElementById("hintMsg");
+
+        var size = 5;
+        var cells = [];      // true = 点灯
+        var moves = 0;
+        var started = false; // 初手が確定したか
+        var cleared = false;
+        var startAt = 0;
+        var elapsed = 0;
+        var timerId = null;
+        var hintOn = false;
+        var hintUsed = false; // この盤面でヒントを使ったか（使ったら記録しない）
+        // 攻略手順の段階: "chase" = 追い下げ（①②） / "copy" = 形を写す操作（③）
+        var phase = "chase";
+        var copyRemaining = []; // 形を写すためにまだ押すべき1段目の列番号
+
+        /* ---------- 記録の読み書き ---------- */
+        function loadSave() {
+          try {
+            var raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) return { records: {} };
+            var data = JSON.parse(raw);
+            if (!data || typeof data !== "object" || !data.records) return { records: {} };
+            return data;
+          } catch (e) {
+            return { records: {} };
+          }
+        }
+        function storeSave(data) {
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
+        }
+        function recordsFor(n) {
+          var data = loadSave();
+          var list = data.records[String(n)];
+          var recs = Array.isArray(list) ? list.slice() : [];
+          var seeds = [
+            { moves: 100, time: 600, date: "2026-12-18" },
+            { moves: 200, time: 1200, date: "2026-12-18" },
+            { moves: 300, time: 1800, date: "2026-12-18" }
+          ];
+          for (var i = recs.length; i < 3; i++) recs.push(seeds[i]);
+          return recs;
+        }
+        function sortRecords(list) {
+          return list.slice().sort(function (a, b) {
+            if (a.moves !== b.moves) return a.moves - b.moves;
+            return a.time - b.time;
+          });
+        }
+        function addRecord(n, mv, sec) {
+          var data = loadSave();
+          var key = String(n);
+          if (!Array.isArray(data.records[key])) data.records[key] = [];
+          data.records[key].push({ moves: mv, time: sec, date: new Date().toISOString().slice(0, 10) });
+          data.records[key] = sortRecords(data.records[key]).slice(0, 20);
+          storeSave(data);
+        }
+
+        /* ---------- 表示 ---------- */
+        function fmt(sec) {
+          var m = Math.floor(sec / 60);
+          var s = Math.floor(sec % 60);
+          return m + ":" + (s < 10 ? "0" : "") + s;
+        }
+        function renderStats() {
+          timeVal.textContent = fmt(elapsed);
+          movesVal.textContent = String(moves);
+          var lit = 0;
+          for (var i = 0; i < cells.length; i++) if (cells[i]) lit++;
+          litVal.textContent = String(lit);
+          var recs = sortRecords(recordsFor(size));
+          bestVal.innerHTML = recs.length ? (recs[0].moves + "手 <small>" + fmt(recs[0].time) + "</small>") : "—";
+        }
+        function renderRanking() {
+          rankSize.textContent = size + "×" + size;
+          var recs = sortRecords(recordsFor(size)).slice(0, 5);
+          if (!recs.length) {
+            rankBody.innerHTML = '<p class="empty">まだ記録がありません。</p>';
+            return;
+          }
+          var html = "<ol>";
+          for (var i = 0; i < recs.length; i++) {
+            html += "<li>" + recs[i].moves + "手 ・ " + fmt(recs[i].time) +
+              (recs[i].date ? ' <span style="color:#8fb3d9">(' + recs[i].date + ")</span>" : "") + "</li>";
+          }
+          html += "</ol>";
+          rankBody.innerHTML = html;
+        }
+        /* ---------- 攻略手順に沿ったヒント ----------
+           ①②追い下げ: 一番上の「点灯が残っている段」の真下の段で、
+                         点灯マスの真下を全部押す。
+           ③形を写す操作: 最下段だけが残ったら、最下段の並びを1段目に
+                         作るために押すべき1段目のマスを全部出す。
+                         作り終えたら追い下げに戻る。 */
+        function solveTopPresses(target) {
+          // 1段目だけを押して1段目の並びを target にする押し方を探す。
+          // 押すマスの左右と自分自身が反転する。複数あれば手数の少ない方。
+          var best = null;
+          for (var mask = 0; mask < (1 << size); mask++) {
+            var ok = true;
+            for (var c = 0; c < size; c++) {
+              var v = ((mask >> c) & 1) ^
+                (c > 0 ? (mask >> (c - 1)) & 1 : 0) ^
+                (c < size - 1 ? (mask >> (c + 1)) & 1 : 0);
+              if (!!v !== !!target[c]) { ok = false; break; }
+            }
+            if (!ok) continue;
+            var cols = [];
+            for (var k = 0; k < size; k++) if ((mask >> k) & 1) cols.push(k);
+            if (!best || cols.length < best.length) best = cols;
+          }
+          return best;
+        }
+        function updatePhase() {
+          if (cleared || phase !== "chase") return;
+          // 最下段より上に点灯が残っていれば、まだ追い下げの途中
+          for (var r = 0; r < size - 1; r++) {
+            for (var c = 0; c < size; c++) {
+              if (cells[r * size + c]) return;
+            }
+          }
+          // 最下段だけが残った → 形を写す操作へ
+          var bottomLit = false;
+          var target = [];
+          for (var k = 0; k < size; k++) {
+            if (cells[(size - 1) * size + k]) bottomLit = true;
+            target.push(cells[(size - 1) * size + k] !== cells[k]);
+          }
+          if (!bottomLit) return;
+          var cols = solveTopPresses(target);
+          if (cols && cols.length) {
+            copyRemaining = cols;
+            phase = "copy";
+          }
+        }
+        function currentHint() {
+          updatePhase();
+          if (cleared) return null;
+          if (phase === "copy") {
+            return { row: 0, cells: copyRemaining.slice(), copy: true };
+          }
+          for (var r = 0; r < size - 1; r++) {
+            var list = [];
+            for (var c = 0; c < size; c++) {
+              if (cells[r * size + c]) list.push((r + 1) * size + c);
+            }
+            if (list.length) return { row: r + 1, cells: list, copy: false };
+          }
+          return null;
+        }
+        function renderBoard() {
+          var hint = currentHint();
+          var hintSet = {};
+          if (hintOn && hint) {
+            for (var h = 0; h < hint.cells.length; h++) hintSet[hint.cells[h]] = true;
+          }
+          if (!hintOn || !hint) {
+            hintMsg.textContent = "";
+          } else if (hint.copy) {
+            hintMsg.textContent = "ヒント：1段目の緑枠を全部押す（③最下段の形を写す）※この盤面は記録されません";
+          } else {
+            hintMsg.textContent = "ヒント：" + (hint.row + 1) + "段目の緑枠を全部押す（上の点灯マスの真下）※この盤面は記録されません";
+          }
+          boardEl.style.gridTemplateColumns = "repeat(" + size + ", 1fr)";
+          boardEl.innerHTML = "";
+          for (var i = 0; i < size * size; i++) {
+            (function (idx) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "cell" + (cells[idx] ? " on" : "") + (hintSet[idx] ? " hint" : "");
+              b.setAttribute("role", "gridcell");
+              b.setAttribute("aria-label", (Math.floor(idx / size) + 1) + "行" + (idx % size + 1) + "列 " + (cells[idx] ? "点灯" : "消灯") + (hintSet[idx] ? " ヒント：押す場所" : ""));
+              b.disabled = cleared;
+              b.addEventListener("click", function () { press(idx); });
+              boardEl.appendChild(b);
+            })(i);
+          }
+        }
+        function refresh() { renderBoard(); renderStats(); renderRanking(); }
+
+        /* ---------- ゲーム本体 ---------- */
+        function toggle(idx) {
+          var r = Math.floor(idx / size), c = idx % size;
+          cells[idx] = !cells[idx];
+          if (r > 0) cells[idx - size] = !cells[idx - size];
+          if (r < size - 1) cells[idx + size] = !cells[idx + size];
+          if (c > 0) cells[idx - 1] = !cells[idx - 1];
+          if (c < size - 1) cells[idx + 1] = !cells[idx + 1];
+        }
+        function newGame() {
+          stopTimer();
+          moves = 0; started = false; cleared = false; elapsed = 0;
+          hintUsed = hintOn; // ヒントONのまま新しい盤面を始めたら、その盤面も記録対象外
+          phase = "chase"; copyRemaining = [];
+          clearMsg.textContent = "";
+          // 全消灯からランダムに押して生成（必ず解ける）。全消灯のままにはしない。
+          do {
+            cells = [];
+            for (var i = 0; i < size * size; i++) cells.push(false);
+            var presses = size * size; // 十分な手数だけランダムに押す
+            for (var k = 0; k < presses; k++) {
+              toggle(Math.floor(Math.random() * size * size));
+            }
+          } while (cells.every(function (v) { return !v; }));
+          refresh();
+        }
+        function press(idx) {
+          if (cleared) return;
+          if (!started) { started = true; startTimer(); }
+          updatePhase();
+          var wasCopy = phase === "copy";
+          toggle(idx);
+          moves++;
+          if (wasCopy) {
+            if (idx < size) {
+              // 1段目の押しは写す作業の残りと相殺する（余分に押したら押し直しが残る）
+              var at = copyRemaining.indexOf(idx);
+              if (at >= 0) copyRemaining.splice(at, 1);
+              else copyRemaining.push(idx);
+              if (!copyRemaining.length) phase = "chase";
+            } else {
+              // 1段目以外を押したら追い下げからやり直す
+              phase = "chase";
+              copyRemaining = [];
+            }
+          }
+          if (cells.every(function (v) { return !v; })) {
+            cleared = true;
+            stopTimer();
+            if (!hintUsed) addRecord(size, moves, Math.floor(elapsed));
+            clearMsg.textContent = "クリア！ " + moves + "手 ・ " + fmt(elapsed) +
+              (hintUsed ? "（ヒント使用・記録なし）" : "");
+            refresh();
+            celebrate();
+          } else {
+            refresh();
+          }
+        }
+
+        /* ---------- タイマー ---------- */
+        function startTimer() {
+          startAt = Date.now() - elapsed * 1000;
+          stopTimer();
+          timerId = setInterval(function () {
+            elapsed = (Date.now() - startAt) / 1000;
+            timeVal.textContent = fmt(elapsed);
+          }, 250);
+        }
+        function stopTimer() {
+          if (timerId !== null) { clearInterval(timerId); timerId = null; }
+        }
+
+        /* ---------- クリア演出：花びら＋約5秒の3連花火 ---------- */
+        var fxCanvas = document.getElementById("fx");
+        var fxCtx = fxCanvas.getContext("2d");
+        var fxRunning = false;
+        function celebrate() {
+          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (reduce) return;
+          fxCanvas.width = window.innerWidth;
+          fxCanvas.height = window.innerHeight;
+          fxCanvas.style.display = "block";
+          var W = fxCanvas.width, H = fxCanvas.height;
+          var parts = [];   // 花火の粒
+          var petals = [];  // 花びら
+          var start = performance.now();
+          var launched = 0;
+          var launchTimes = [0, 900, 1800]; // 3連
+          var colors = ["#e63946", "#f4a261", "#2a9d8f", "#e9c46a", "#7b5ea7", "#3a86ff"];
+          function spawnPetal() {
+            petals.push({
+              x: Math.random() * W, y: -16,
+              vx: (Math.random() - 0.5) * 0.6, vy: 0.9 + Math.random() * 1.1,
+              rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.05,
+              s: 6 + Math.random() * 7,
+              color: ["#f7a8b8", "#fbc2d5", "#f48fb1", "#ffd1dc"][Math.floor(Math.random() * 4)]
+            });
+          }
+          for (var i = 0; i < 26; i++) { spawnPetal(); petals[i].y = Math.random() * H * 0.5; }
+          function burst(cx, cy) {
+            var col = colors[Math.floor(Math.random() * colors.length)];
+            for (var j = 0; j < 70; j++) {
+              var a = (Math.PI * 2 * j) / 70 + Math.random() * 0.1;
+              var sp = 1.6 + Math.random() * 3.4;
+              parts.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: col });
+            }
+          }
+          if (fxRunning) return;
+          fxRunning = true;
+          function frame(now) {
+            var t = now - start;
+            fxCtx.clearRect(0, 0, W, H);
+            while (launched < launchTimes.length && t >= launchTimes[launched]) {
+              burst(W * (0.25 + 0.25 * launched) + (Math.random() - 0.5) * 40, H * (0.22 + Math.random() * 0.12));
+              launched++;
+            }
+            if (Math.random() < 0.35 && petals.length < 60) spawnPetal();
+            // 花火
+            for (var i = parts.length - 1; i >= 0; i--) {
+              var p = parts[i];
+              p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.vx *= 0.985; p.vy *= 0.985; p.life -= 0.011;
+              if (p.life <= 0) { parts.splice(i, 1); continue; }
+              fxCtx.globalAlpha = Math.max(p.life, 0);
+              fxCtx.fillStyle = p.color;
+              fxCtx.beginPath(); fxCtx.arc(p.x, p.y, 2.4, 0, Math.PI * 2); fxCtx.fill();
+            }
+            // 花びら
+            fxCtx.globalAlpha = 1;
+            for (var j = petals.length - 1; j >= 0; j--) {
+              var q = petals[j];
+              q.x += q.vx + Math.sin((now / 600) + q.rot) * 0.5;
+              q.y += q.vy; q.rot += q.vr;
+              if (q.y > H + 20) { petals.splice(j, 1); continue; }
+              fxCtx.save();
+              fxCtx.translate(q.x, q.y); fxCtx.rotate(q.rot);
+              fxCtx.fillStyle = q.color;
+              fxCtx.beginPath();
+              fxCtx.ellipse(0, 0, q.s, q.s * 0.55, 0, 0, Math.PI * 2);
+              fxCtx.fill();
+              fxCtx.restore();
+            }
+            fxCtx.globalAlpha = 1;
+            if (t < 5000 || parts.length > 0) {
+              requestAnimationFrame(frame);
+            } else {
+              fxCtx.clearRect(0, 0, W, H);
+              fxCanvas.style.display = "none";
+              fxRunning = false;
+            }
+          }
+          requestAnimationFrame(frame);
+        }
+
+        /* ---------- イベント ---------- */
+        var sizeBtns = document.querySelectorAll(".size-btn");
+        sizeBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            size = parseInt(btn.getAttribute("data-size"), 10);
+            sizeBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+            newGame();
+          });
+        });
+        document.getElementById("newGame").addEventListener("click", newGame);
+        var guideBtn = document.getElementById("guideBtn");
+        var guideEl = document.getElementById("guide");
+        function setGuide(open) {
+          guideEl.hidden = !open;
+          guideBtn.setAttribute("aria-pressed", open ? "true" : "false");
+          guideBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        guideBtn.addEventListener("click", function () { setGuide(guideEl.hidden); });
+        document.getElementById("guideClose").addEventListener("click", function () {
+          setGuide(false);
+          guideBtn.focus();
+        });
+        var hintBtn = document.getElementById("hintBtn");
+        hintBtn.addEventListener("click", function () {
+          hintOn = !hintOn;
+          if (hintOn) hintUsed = true; // 一度でもONにしたら、その盤面は記録しない
+          hintBtn.setAttribute("aria-pressed", hintOn ? "true" : "false");
+          hintBtn.textContent = hintOn ? "ヒント：ON" : "ヒント：OFF";
+          renderBoard();
+        });
+
+        newGame();
+      })();
+    </script>
+  </body>
+</html>
