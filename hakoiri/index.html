@@ -2023,13 +2023,19 @@ function seedDefaultRecords() {
   LAYOUTS.forEach(function (layouts, level) {
     layouts.forEach(function (_, layout) {
       var k = level + "-" + layout;
-      if (!records[k] || !records[k].length) {
-        records[k] = [
-          { time: 3600000, moves: 500, date: createdAt },
-          { time: 7200000, moves: 1000, date: createdAt },
-          { time: 10800000, moves: 1500, date: createdAt }
-        ];
-      }
+      var seeds = [
+        { time: 3600000, moves: 500, date: createdAt },
+        { time: 7200000, moves: 1000, date: createdAt },
+        { time: 10800000, moves: 1500, date: createdAt }
+      ];
+      if (!records[k]) records[k] = [];
+      seeds.forEach(function (seed) {
+        var exists = records[k].some(function (r) {
+          return r.time === seed.time && r.moves === seed.moves;
+        });
+        if (!exists && records[k].length < 3) records[k].push(seed);
+      });
+      records[k].sort(function (a, b) { return a.time - b.time; });
     });
   });
 }
