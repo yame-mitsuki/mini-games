@@ -2636,6 +2636,9 @@ function celebrate() {
   }
   requestAnimationFrame(frame);
 }
+if (new URLSearchParams(location.search).get("reset-records") === "1") {
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+}
 loadRecords();
 if (restoredLast) {
   curLevel = restoredLast.level;
