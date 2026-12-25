@@ -2018,6 +2018,21 @@ function saveRecords() {
     storageOK = false;
   }
 }
+function seedDefaultRecords() {
+  var createdAt = new Date(2026, 11, 6);
+  LAYOUTS.forEach(function (layouts, level) {
+    layouts.forEach(function (_, layout) {
+      var k = level + "-" + layout;
+      if (!records[k] || !records[k].length) {
+        records[k] = [
+          { time: 3600000, moves: 500, date: createdAt },
+          { time: 7200000, moves: 1000, date: createdAt },
+          { time: 10800000, moves: 1500, date: createdAt }
+        ];
+      }
+    });
+  });
+}
 function loadRecords() {
   var raw;
   try {
@@ -2028,7 +2043,7 @@ function loadRecords() {
     showSaveNotice("save");
     return;
   }
-  if (!raw) return;
+  if (!raw) { seedDefaultRecords(); return; }
   var data;
   try {
     data = JSON.parse(raw);
@@ -2065,6 +2080,7 @@ function loadRecords() {
     var oi = data.own ? data.own[k] : -1;
     if (typeof oi === "number" && list[oi]) ownRecord[k] = list[oi];
   });
+  seedDefaultRecords();
   var last = data.last;
   if (last && typeof last === "object" && typeof last.level === "number" && typeof last.layout === "number" && last.level >= 0 && last.level < LAYOUTS.length && last.layout >= 0 && last.layout < LAYOUTS[last.level].length) {
     restoredLast = {
