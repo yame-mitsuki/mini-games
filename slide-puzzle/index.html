@@ -2049,7 +2049,7 @@ ${v}`;
       });
       if (typeof data.nextId === "number" && data.nextId > 0) nextId = data.nextId;
       recordsCleared = data.cleared === true;
-      if (!recordsCleared && !store[3].records.length && !store[4].records.length) seedDefaultRecords();
+      if (!store[3].records.length && !store[4].records.length) seedDefaultRecords();
     } catch (e) {}
   }
   loadStore();
@@ -2530,7 +2530,8 @@ ${v}`;
       store[k].attempts = 0;
       store[k].lastId = null;
     });
-    recordsCleared = true;
+    recordsCleared = false;
+    seedDefaultRecords();
     saveStore();
     renderRanking();
     updateStatus();

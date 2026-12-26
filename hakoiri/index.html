@@ -2104,7 +2104,7 @@ function loadRecords() {
     if (typeof oi === "number" && list[oi]) ownRecord[k] = list[oi];
   });
   recordsCleared = data.cleared === true;
-  if (!recordsCleared) seedDefaultRecords();
+  seedDefaultRecords();
   var last = data.last;
   if (last && typeof last === "object" && typeof last.level === "number" && typeof last.layout === "number" && last.level >= 0 && last.level < LAYOUTS.length && last.layout >= 0 && last.layout < LAYOUTS[last.level].length) {
     restoredLast = {
@@ -2554,7 +2554,8 @@ resetRecordsBtn.addEventListener("click", function () {
   ownRecord = {};
   attempts = {};
   justClearedKey = null;
-  recordsCleared = true;
+  recordsCleared = false;
+  seedDefaultRecords();
   saveRecords();
   renderBest();
   renderRanking();
