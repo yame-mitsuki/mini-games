@@ -168,6 +168,21 @@
         color: var(--ink-dim);
         font-variant-numeric: tabular-nums;
       }
+      .rank-actions {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .reset-records {
+        font-size: 11px;
+        color: var(--ink-dim);
+        background: none;
+        border: 1px solid var(--rank-border);
+        border-radius: 999px;
+        padding: 2px 8px;
+        cursor: pointer;
+      }
+      .reset-records:active { color: var(--gold); border-color: var(--gold-deep); }
       .rank-rows { display: flex; flex-direction: column; gap: 4px; }
       .rank-row {
         display: grid;
@@ -393,7 +408,10 @@
       <section class="ranking" aria-label="ランキング">
         <div class="rank-head">
           <span class="rank-title">✦ ランキング</span>
-          <span class="attempts" id="attemptsVal">挑戦 0回</span>
+          <span class="rank-actions">
+            <span class="attempts" id="attemptsVal">挑戦 0回</span>
+            <button class="reset-records" id="resetRecordsBtn" type="button">記録リセット</button>
+          </span>
         </div>
         <div class="rank-rows" id="rankRows"></div>
       </section>
@@ -1982,6 +2000,7 @@ ${v}`;
   var switchEl = document.getElementById("modeSwitch");
   var side3 = document.getElementById("side3");
   var side4 = document.getElementById("side4");
+  var resetRecordsBtn = document.getElementById("resetRecordsBtn");
   var blankSlot = null;
   var shuffleBtn = null;
   var store = {
@@ -1997,10 +2016,11 @@ ${v}`;
     }
   };
   var nextId = 1;
+  var recordsCleared = false;
   var SAVE_KEY = "slide-puzzle-save-v1";
   function saveStore() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ store: store, nextId: nextId }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ store: store, nextId: nextId, cleared: recordsCleared }));
     } catch (e) {}
   }
   function seedDefaultRecords() {
@@ -2028,7 +2048,8 @@ ${v}`;
         }
       });
       if (typeof data.nextId === "number" && data.nextId > 0) nextId = data.nextId;
-      if (!store[3].records.length && !store[4].records.length) seedDefaultRecords();
+      recordsCleared = data.cleared === true;
+      if (!recordsCleared && !store[3].records.length && !store[4].records.length) seedDefaultRecords();
     } catch (e) {}
   }
   loadStore();
@@ -2501,6 +2522,18 @@ ${v}`;
   });
   side4.addEventListener("click", function () {
     setSize(4);
+  });
+  resetRecordsBtn.addEventListener("click", function () {
+    if (!window.confirm("3×3と4×4の記録と挑戦回数をすべて消しますか？")) return;
+    [3, 4].forEach(function (k) {
+      store[k].records = [];
+      store[k].attempts = 0;
+      store[k].lastId = null;
+    });
+    recordsCleared = true;
+    saveStore();
+    renderRanking();
+    updateStatus();
   });
   window.addEventListener("resize", function () {
     layout();
