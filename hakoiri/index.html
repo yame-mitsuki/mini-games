@@ -158,6 +158,17 @@
       }
       .ranking-title { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; }
       .attempts { font-size: 11px; color: var(--ink-dim); }
+      .ranking-actions { display: flex; align-items: baseline; gap: 8px; }
+      .reset-records {
+        font-size: 11px;
+        color: var(--ink-dim);
+        background: none;
+        border: 1px solid var(--btn-border);
+        border-radius: 999px;
+        padding: 2px 8px;
+        cursor: pointer;
+      }
+      .reset-records:active { color: var(--ink); }
       .ranking table {
         width: 100%;
         border-collapse: collapse;
@@ -325,7 +336,10 @@
       <section class="ranking" aria-label="ランキング">
         <div class="ranking-head">
           <span class="ranking-title">ランキング</span>
-          <span class="attempts" id="attemptsVal"></span>
+          <span class="ranking-actions">
+            <button class="reset-records" id="resetRecordsBtn" type="button">記録リセット</button>
+            <span class="attempts" id="attemptsVal"></span>
+          </span>
         </div>
         <table>
           <thead>
@@ -1950,6 +1964,7 @@ function renderLayoutBtns() {
   }
 }
 var attemptsVal = document.getElementById("attemptsVal");
+var resetRecordsBtn = document.getElementById("resetRecordsBtn");
 var rankBody = document.getElementById("rankBody");
 var themeSel = document.getElementById("themeSel");
 var saveNotice = document.getElementById("saveNotice");
@@ -1964,6 +1979,7 @@ var records = {};
 var ownRecord = {};
 var attempts = {};
 var LS_KEY = "hakoiri-musume-save-v1";
+var recordsCleared = false;
 var storageOK = true;
 var loadFailed = false;
 var restoredLast = null;
@@ -1986,6 +2002,7 @@ function saveRecords() {
       records: {},
       own: {},
       attempts: attempts,
+      cleared: recordsCleared,
       last: {
         level: curLevel,
         layout: curLayout
@@ -2086,7 +2103,8 @@ function loadRecords() {
     var oi = data.own ? data.own[k] : -1;
     if (typeof oi === "number" && list[oi]) ownRecord[k] = list[oi];
   });
-  seedDefaultRecords();
+  recordsCleared = data.cleared === true;
+  if (!recordsCleared) seedDefaultRecords();
   var last = data.last;
   if (last && typeof last === "object" && typeof last.level === "number" && typeof last.layout === "number" && last.level >= 0 && last.level < LAYOUTS.length && last.layout >= 0 && last.layout < LAYOUTS[last.level].length) {
     restoredLast = {
@@ -2530,6 +2548,17 @@ function startAttempt() {
   renderBest();
   renderRanking();
 }
+resetRecordsBtn.addEventListener("click", function () {
+  if (!window.confirm("すべての記録と挑戦回数を消しますか？")) return;
+  records = {};
+  ownRecord = {};
+  attempts = {};
+  justClearedKey = null;
+  recordsCleared = true;
+  saveRecords();
+  renderBest();
+  renderRanking();
+});
 levelSel.addEventListener("change", function () {
   curLevel = +levelSel.value;
   startAttempt();
