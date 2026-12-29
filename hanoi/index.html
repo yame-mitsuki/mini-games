@@ -479,7 +479,7 @@
           { t: 60 * 60000, m: 500, s: Math.pow(2, game.n) - 1, d: "2026-12-07T12:00:00+09:00" },
           { t: 90 * 60000, m: 750, s: Math.pow(2, game.n) - 1, d: "2026-12-07T12:00:00+09:00" }
         ];
-        for (var i = recs.length; i < 3; i++) recs.push(seeds[i]);
+        for (var i = 0; recs.length < 3 && i < seeds.length; i++) recs.push(seeds[i]);
         return recs;
       }
       function sortedRecords() {
