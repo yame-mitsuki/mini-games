@@ -183,12 +183,30 @@
         border-radius: 10px;
         padding: 10px 14px 8px;
       }
+      .rank-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
       .rank h2 {
         font-size: 14px;
         font-weight: 700;
-        margin: 0 0 4px;
+        margin: 0;
         color: var(--muted);
       }
+      .reset-records {
+        flex: none;
+        font-size: 11px;
+        color: var(--muted);
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 2px 8px;
+        cursor: pointer;
+      }
+      .reset-records:active { color: var(--accent); border-color: var(--accent); }
       .rank-list {
         overflow-y: auto;
         flex: 1 1 auto;
@@ -372,7 +390,10 @@
       </div>
 
       <section class="rank" aria-labelledby="rankTitle">
-        <h2 id="rankTitle">ランキング</h2>
+        <div class="rank-head">
+          <h2 id="rankTitle">ランキング</h2>
+          <button class="reset-records" id="resetRecordsBtn" type="button">記録リセット</button>
+        </div>
         <ol class="rank-list" id="rankList"></ol>
         <p class="rank-empty" id="rankEmpty">まだ記録がありません。</p>
       </section>
@@ -413,6 +434,7 @@
       var againBtn = document.getElementById("againBtn");
       var nextBtn = document.getElementById("nextBtn");
       var closeBannerBtn = document.getElementById("closeBannerBtn");
+      var resetRecordsBtn = document.getElementById("resetRecordsBtn");
 
       var game = {
         n: 5,
@@ -916,6 +938,13 @@
       againBtn.addEventListener("click", restartSame);
       nextBtn.addEventListener("click", function () { newGame(true); });
       closeBannerBtn.addEventListener("click", function () { clearBanner.hidden = true; });
+      resetRecordsBtn.addEventListener("click", function () {
+        if (!window.confirm("すべての枚数・モードの記録を消しますか？")) return;
+        save.records = {};
+        storeSave();
+        renderRanking();
+        renderStats();
+      });
 
       var resizeTimer = null;
       window.addEventListener("resize", function () {
