@@ -223,6 +223,26 @@
         margin: 0 0 8px;
         letter-spacing: 0.06em;
       }
+      .ranking-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .ranking-head h2 { margin: 0; }
+      .clear-records-btn {
+        flex: none;
+        padding: 5px 10px;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      .clear-records-btn:hover { filter: brightness(1.2); }
       .ranking ol {
         margin: 0;
         padding-left: 1.6em;
@@ -608,7 +628,10 @@
       </div>
 
       <section class="ranking" aria-label="ランキング">
-        <h2>ランキング（<span id="rankSize">5×5</span>）</h2>
+        <div class="ranking-head">
+          <h2>ランキング（<span id="rankSize">5×5</span>）</h2>
+          <button type="button" class="clear-records-btn" id="clearRecordsBtn">記録を消す</button>
+        </div>
         <div id="rankBody"></div>
       </section>
 
@@ -626,6 +649,7 @@
           <li>BESTとランキングは盤面サイズごとに、この端末の中に保存されます。</li>
           <li>ランキングは手数の少ない順、同点なら時間の短い順です。</li>
           <li>ヒントをONにした盤面は、クリアしてもBEST・ランキングに記録されません。</li>
+          <li>「記録を消す」で全サイズの記録を消せます。消すと仮記録（100手・200手・300手）に戻ります。</li>
         </ul>
         <p><strong>コツ</strong></p>
         <ul>
@@ -992,6 +1016,13 @@
           });
         });
         document.getElementById("newGame").addEventListener("click", newGame);
+        // 記録リセット（確認付き）。消すと仮記録（100手・200手・300手）に戻る
+        document.getElementById("clearRecordsBtn").addEventListener("click", function () {
+          if (!window.confirm("記録をすべて消しますか？\n仮記録（100手・200手・300手）に戻ります。")) return;
+          try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+          renderStats();
+          renderRanking();
+        });
         var guideBtn = document.getElementById("guideBtn");
         var guideEl = document.getElementById("guide");
         function setGuide(open) {
